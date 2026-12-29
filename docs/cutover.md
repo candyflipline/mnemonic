@@ -99,9 +99,9 @@ To deploy, set `MNEMONIC_DEPLOY_HOST` to the ssh target and run `ops/deploy.sh`.
 MNEMONIC_DEPLOY_HOST=root@your-server ops/deploy.sh
 ```
 
-`ops/deploy.sh` builds on the server and replaces `/usr/local/bin/mnemonic`. It keeps no previous binary. Before a deploy, copy the running binary to `/root/mnemonic.bin.prev-<sha>`, and copy `server.toml` and `mnemonic.service` to `.prev-<sha>` siblings next to it.
+`ops/deploy.sh` builds HEAD on this machine for the server's CPU, so the server needs no Go toolchain. The ssh user is root or has passwordless sudo. The script keeps the binary it replaces as `/usr/local/bin/mnemonic.prev`, installs the systemd unit from the repository and leaves `server.toml` as it is.
 
-To roll back, copy them back over `/usr/local/bin/mnemonic`, `/etc/mnemonic/server.toml`, and `/etc/systemd/system/mnemonic.service`, then run `systemctl restart mnemonic`. Take a snapshot of the server before a deploy that changes stored formats. A rollback target must read every record kind that the server has written (see [Serve links](#serve-links)).
+To roll back, run `sudo mv /usr/local/bin/mnemonic.prev /usr/local/bin/mnemonic && sudo systemctl restart mnemonic` on the server. Take a snapshot of the server before a deploy that changes stored formats. A rollback target must read every record kind that the server has written (see [Serve links](#serve-links)).
 
 ## Known gap
 

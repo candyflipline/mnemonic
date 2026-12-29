@@ -1,14 +1,29 @@
 #!/usr/bin/env bash
+# Ship HEAD to the mnemonic server: build here for the server's CPU, keep the
+# running binary as mnemonic.prev, install, restart. The ssh user is root or
+# has passwordless sudo.
+# Roll back: sudo mv /usr/local/bin/mnemonic.prev /usr/local/bin/mnemonic && sudo systemctl restart mnemonic
 set -euo pipefail
 HOST=${MNEMONIC_DEPLOY_HOST:?set MNEMONIC_DEPLOY_HOST to the ssh target, e.g. root@your-server}
-tgz=$(mktemp -t mnemonic-src).tgz
-git archive --format=tar.gz -o "$tgz" HEAD
-scp -q "$tgz" "$HOST:/root/mnemonic-src.tgz"
-rm -f "$tgz"
-ssh "$HOST" 'set -e
-S=/root/mnemonic-src-$(date +%s)
-mkdir -p "$S" && tar -C "$S" -xzf /root/mnemonic-src.tgz && ln -sfn "$S" /root/mnemonic-src
-cd "$S" && PATH=/usr/local/go/bin:$PATH GOFLAGS=-p=2 CGO_ENABLED=0 go build -tags server -o /root/mnemonic.bin ./cmd/mnemonic
-bash ops/install-server.sh /root/mnemonic.bin >/dev/null
-systemctl restart mnemonic
-systemctl show mnemonic -p MainPID -p ActiveState'
+case "$(ssh "$HOST" uname -m)" in
+	x86_64) arch=amd64 ;;
+	aarch64) arch=arm64 ;;
+	*) echo "deploy.sh: no build for the server's CPU" >&2; exit 1 ;;
+esac
+out=$(mktemp -d)
+trap 'rm -f "$out/mnemonic" "$out/src.tgz"; rmdir "$out"' EXIT
+if [[ -n "$(git status --porcelain)" ]]; then
+	echo "deploy.sh: commit first; it ships HEAD" >&2
+	exit 1
+fi
+CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -tags server -o "$out/mnemonic" ./cmd/mnemonic
+git archive --format=tar.gz -o "$out/src.tgz" HEAD ops
+stage=$(ssh "$HOST" mktemp -d)
+scp -q "$out/mnemonic" "$out/src.tgz" "$HOST:$stage/"
+ssh "$HOST" "set -e
+cd '$stage' && tar -xzf src.tgz
+[ ! -f /usr/local/bin/mnemonic ] || sudo cp -p /usr/local/bin/mnemonic /usr/local/bin/mnemonic.prev
+sudo bash ops/install-server.sh ./mnemonic >/dev/null
+sudo systemctl restart mnemonic
+systemctl show mnemonic -p MainPID -p ActiveState
+/usr/local/bin/mnemonic version"
