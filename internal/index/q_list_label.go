@@ -50,6 +50,8 @@ func lsCompactPreview(preview string) string {
 
 func lsReadableHarness(harness string) string {
 	switch harness {
+	case "antigravity":
+		return "Antigravity"
 	case "codex":
 		return "Codex"
 	case "claude-code":

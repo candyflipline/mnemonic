@@ -8,6 +8,7 @@ import (
 )
 
 var spanBuilders = map[string]func(harness, sid string, rows iter.Seq[*borrowedRow]) []schema.Span{
+	"antigravity":     antigravitySpans,
 	"claude-code":     claudeCodeSpans,
 	"codex":           codexSpans,
 	"cursor":          cursorSpans,

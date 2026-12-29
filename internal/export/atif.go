@@ -289,7 +289,7 @@ func requestKey(harness string, ev eventRow) string {
 			return ev.RequestID
 		}
 		return ev.TraceID
-	case "pi-coding-agent", "prime-agent":
+	case "antigravity", "pi-coding-agent", "prime-agent":
 		return ev.ItemID
 	}
 	return ""

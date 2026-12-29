@@ -138,7 +138,7 @@ A parser is `Parse(r io.Reader, src SourceMeta, from State, emit func(*Event) er
 - The reference helper `shared.ParseJSONL` does the line walking; a new harness supplies the per-record mapping (`internal/normalize/shared/jsonl.go:13-21`, `internal/normalize/shared/pipeline.go:8-18`).
 - A parser change that changes a harness's output must bump that parser's `Version()`, and `TestVersionNamesOutput` fails, naming the harness, when its goldens moved and the version did not (`internal/normalize/all/golden_test.go`). The server then re-parses that harness's sources recorded at an earlier version, and no other.
 
-Registered harnesses: `claude-code`, `codex`, `cursor`, `pi-coding-agent`, `prime-agent` (`internal/normalize/*/*.go`, each file's `Harness()`). A source whose harness has no parser is stored raw and never parsed; the `control` harness's rows are server-owned and skipped everywhere above ingest (`internal/index/controls.go`).
+Registered harnesses: `antigravity`, `claude-code`, `codex`, `cursor`, `pi-coding-agent`, `prime-agent` (`internal/normalize/*/*.go`, each file's `Harness()`). A source whose harness has no parser is stored raw and never parsed; the `control` harness's rows are server-owned and skipped everywhere above ingest (`internal/index/controls.go`).
 
 ## Golden format
 
@@ -164,4 +164,4 @@ Registered harnesses: `claude-code`, `codex`, `cursor`, `pi-coding-agent`, `prim
 - `event_version` is replaced by the literal `"<event_version>"` on both sides before comparing, because it changes on every parse (`internal/normalize/all/golden_test.go:66`).
 - The other keys (`error_rows`, `link_rows`, `raw_rows`, `tool_rows` and the three hints) are kept from the upstream project's fixtures and are not checked by this repo's test.
 - The parser is given the case's `sourceFile`, not the fixture's path on disk, so `source_file`, `source_ref` and the uids in a golden are stable across machines. The golden's own `source_file` key records the same string (`internal/normalize/all/golden_test.go:18-33`).
-- The test has 10 cases. A case whose harness has no registered parser is skipped, and the log line reports how many ran (`internal/normalize/all/golden_test.go:36-41`, `internal/normalize/all/golden_test.go:75`). Four goldens in the directory (`cursor_sqlite`, `hermes_session_json`, `kimi_cli_subagent`, `nac`) have no case and are not run.
+- The test has 11 cases. A case whose harness has no registered parser is skipped, and the log line reports how many ran (`internal/normalize/all/golden_test.go:36-41`, `internal/normalize/all/golden_test.go:75`). Four goldens in the directory (`cursor_sqlite`, `hermes_session_json`, `kimi_cli_subagent`, `nac`) have no case and are not run.

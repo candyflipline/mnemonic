@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/bmatcuk/doublestar/v4"
@@ -338,7 +339,7 @@ func (w *watcher) watchAndList(dir string, added []string) []string {
 	for _, e := range entries {
 		path := filepath.Join(dir, e.Name())
 		if e.IsDir() {
-			if !w.dirs[path] {
+			if !w.dirs[path] && w.leadsToMatch(path) {
 				added = w.watchAndList(path, added)
 			}
 			continue
@@ -357,6 +358,31 @@ func (w *watcher) watchAndList(dir string, added []string) []string {
 		added = append(added, path)
 	}
 	return added
+}
+
+// leadsToMatch says whether a file under dir could match a source's glob. A
+// directory no glob reaches is left unwatched: each watch holds a descriptor,
+// and a harness can keep more directories beside its transcripts than a
+// process may open.
+func (w *watcher) leadsToMatch(dir string) bool {
+	parts := strings.Split(filepath.ToSlash(dir), "/")
+next:
+	for _, g := range w.globs {
+		pattern := strings.Split(filepath.ToSlash(g.glob), "/")
+		for i, part := range parts {
+			if i < len(pattern) && (pattern[i] == "**" || strings.Count(pattern[i], "{") != strings.Count(pattern[i], "}")) {
+				return true
+			}
+			if i >= len(pattern)-1 {
+				continue next
+			}
+			if ok, _ := doublestar.Match(pattern[i], part); !ok {
+				continue next
+			}
+		}
+		return true
+	}
+	return false
 }
 
 func (w *watcher) watch(path string, dir bool) {

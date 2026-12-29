@@ -18,6 +18,8 @@ import (
 var cases = []struct {
 	name, harness, sourceName, fixture, sourceFile string
 }{
+	{"antigravity", "antigravity", "golden-antigravity", "antigravity/transcript_full.jsonl",
+		"/fixtures/antigravity/brain/11111111-2222-4333-8444-555555555555/.system_generated/logs/transcript_full.jsonl"},
 	{"codex", "codex", "golden-codex", "codex/session.jsonl", "/fixtures/codex/session.jsonl"},
 	{"claude_code", "claude-code", "golden-claude-code", "claude-code/session.jsonl", "/fixtures/claude-code/session.jsonl"},
 	{"kimi_cli", "kimi-cli", "golden-kimi-cli", "kimi-cli/wire.jsonl", "/fixtures/kimi-cli/wire.jsonl"},
@@ -76,6 +78,7 @@ func TestGoldens(t *testing.T) {
 }
 
 var outputs = map[string]map[int]string{
+	"antigravity": {1: "48afdcba6ba784f4b05ece72593aebfe9ac858834304ce56eb7ed0f74b918cf6"},
 	"claude-code": {
 		1: "1196b33f5c9632a89c92362976658fcafeb3cac96096cd13da38fd250b4d1641",
 		2: "1196b33f5c9632a89c92362976658fcafeb3cac96096cd13da38fd250b4d1641",

@@ -40,7 +40,7 @@ A `span_id` is the first 16 hex characters of `sha256` over U+001F-joined key pa
 
 ### When spans are built
 
-A part section is a function of the part's members: build derives each session's spans from that session's winner rows of one harness while the part is written, and query time only reads (`internal/index/build.go`, the section build; `internal/index/DESIGN.md`, decision 3). A part rebuilds when a member joins or leaves it, so spans track their events through the same rebuild the events get. A harness with no derivation has no spans; `claude-code`, `codex`, `cursor`, `pi-coding-agent`, `prime-agent` and `otlp` have one (`internal/index/spans.go`, `spanBuilders`, and `internal/index/spans_<harness>.go`).
+A part section is a function of the part's members: build derives each session's spans from that session's winner rows of one harness while the part is written, and query time only reads (`internal/index/build.go`, the section build; `internal/index/DESIGN.md`, decision 3). A part rebuilds when a member joins or leaves it, so spans track their events through the same rebuild the events get. A harness with no derivation has no spans; `antigravity`, `claude-code`, `codex`, `cursor`, `pi-coding-agent`, `prime-agent` and `otlp` have one (`internal/index/spans.go`, `spanBuilders`, and `internal/index/spans_<harness>.go`).
 
 ### Writing a derivation
 

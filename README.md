@@ -71,6 +71,7 @@ If `fresh` is 0, mnemonic found no transcripts. It reads these directories:
 - Claude Code: `~/.claude/projects` and `~/.claude-glm/projects`
 - Claude desktop agent sessions: `~/Library/Application Support/Claude/local-agent-mode-sessions`
 - Codex: `~/.codex/sessions`
+- Antigravity: `~/.gemini/antigravity/brain` and `~/.gemini/antigravity-cli/brain`
 - Cursor: `~/.cursor/projects/*/agent-transcripts`
 - Kiro CLI: `~/.kiro/sessions/cli`
 - Kimi CLI: `~/.kimi/sessions`
