@@ -4,6 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/signal"
 	"runtime"
@@ -18,6 +19,7 @@ import (
 
 var commands = map[string]func(args []string) error{
 	"push": push,
+	"held": held,
 	"init": initCmd,
 }
 
@@ -44,11 +46,7 @@ func push(args []string) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	cfg, err := config.LoadClient(*configPath)
-	if err != nil {
-		return err
-	}
-	red, err := redact.New(cfg.Redaction.ExtraPatterns)
+	cfg, red, err := loadPush(*configPath)
 	if err != nil {
 		return err
 	}
@@ -64,4 +62,39 @@ func push(args []string) error {
 	}
 	fmt.Println(stats)
 	return nil
+}
+
+// held prints the files, one path per line on stdin, that the server stores in
+// full. A cleanup deletes nothing this does not print.
+func held(args []string) error {
+	fs := flag.NewFlagSet("held", flag.ContinueOnError)
+	configPath := fs.String("config", "~/.mnemonic/config.toml", "path to the client config TOML")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	in, err := io.ReadAll(os.Stdin)
+	if err != nil {
+		return err
+	}
+	cfg, red, err := loadPush(*configPath)
+	if err != nil {
+		return err
+	}
+	paths, err := pushrun.Held(context.Background(), cfg, red, strings.FieldsFunc(string(in), func(r rune) bool { return r == '\n' }))
+	if err != nil {
+		return err
+	}
+	for _, p := range paths {
+		fmt.Println(p)
+	}
+	return nil
+}
+
+func loadPush(configPath string) (config.Client, pushrun.Redactor, error) {
+	cfg, err := config.LoadClient(configPath)
+	if err != nil {
+		return cfg, nil, err
+	}
+	red, err := redact.New(cfg.Redaction.ExtraPatterns)
+	return cfg, red, err
 }
