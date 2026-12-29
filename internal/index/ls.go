@@ -95,7 +95,8 @@ func lsAggregate(rows iter.Seq2[*borrowedRow, uint32], payload func(*borrowedRow
 		if r.SourceName != "" {
 			source.offer(r, r.SourceName)
 		}
-		if r.Harness == "codex" && r.ActorKind == "user" && r.EventKind == "event_msg" && r.PayloadType == "user_message" {
+		if r.ActorKind == "user" && r.PayloadType == "user_message" &&
+			(r.Harness == "codex" && r.EventKind == "event_msg" || r.Harness == "antigravity" && r.EventKind == "message") {
 			if v := duckTrim(duckSubstr(r.TextPreview, 320)); v != "" {
 				if key := lsMinKeyOf(r); !hasPreview || key.less(preview) {
 					preview, previewV, hasPreview = key, v, true
@@ -266,7 +267,7 @@ func (db *DB) lsCandidates(a *lsArgs, cursor *lsCursor, listed SessionFilter) ([
 			summary = firstNonEmpty(r.MdSummary, r.MdTitle, r.MdName)
 		}
 		preview := ""
-		if r.Harness == "codex" {
+		if r.Harness == "codex" || r.Harness == "antigravity" {
 			preview = r.CodexPreview
 		}
 		item.Title = strPtr(title)

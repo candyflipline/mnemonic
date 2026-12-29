@@ -11,7 +11,7 @@ import (
 var fileAttentionPathKeys = map[string]bool{
 	"file_path": true, "notebook_path": true, "path": true, "target_file": true,
 	"relativeWorkspacePath": true, "relative_workspace_path": true, "filepath": true,
-	"file": true, "filename": true,
+	"file": true, "filename": true, "Path": true,
 }
 
 type FileAttentionFields struct {
