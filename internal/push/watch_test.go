@@ -135,13 +135,15 @@ func TestWatchLeavesDirsNoGlobReaches(t *testing.T) {
 	home := t.TempDir()
 	logs := filepath.Join(home, "brain", "thread", ".system_generated", "logs")
 	steps := filepath.Join(home, "brain", "thread", ".system_generated", "steps", "1")
-	for _, dir := range []string{logs, steps} {
+	deep := filepath.Join(home, "alt", "a", "b")
+	for _, dir := range []string{logs, steps, deep} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
 	w := newWatcher(config.Client{Sources: []config.SourceGlob{
 		{Harness: "antigravity", SourceName: "antigravity", Glob: filepath.Join(home, "brain", "*", ".system_generated", "logs", "transcript_full.jsonl")},
+		{Harness: "antigravity", SourceName: "alternatives", Glob: filepath.Join(home, "alt", "{**,x}", "*.jsonl")},
 	}}, nil)
 	w.sink = &recordingSink{}
 	note, err := newNotifier()
@@ -151,7 +153,7 @@ func TestWatchLeavesDirsNoGlobReaches(t *testing.T) {
 	defer note.close()
 	w.note = note
 	w.reconcile(context.Background())
-	if !w.dirs[logs] || w.dirs[filepath.Dir(steps)] || w.dirs[steps] {
-		t.Fatalf("watched %v, want the logs dir and neither steps dir", w.dirs)
+	if !w.dirs[logs] || !w.dirs[deep] || w.dirs[filepath.Dir(steps)] || w.dirs[steps] {
+		t.Fatalf("watched %v, want the logs and alt dirs and neither steps dir", w.dirs)
 	}
 }

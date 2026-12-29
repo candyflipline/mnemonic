@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/candyflipline/mnemonic/internal/wire"
 )
@@ -20,15 +21,16 @@ func TestHoldsOnlyAFileStoredWhole(t *testing.T) {
 	if err := os.WriteFile(path, []byte("a secret\nb\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	whole := wire.Source{Size: 8, RawEnd: 11, HeadHash: wire.HeadHash([]byte("a [x]\n"))}
-	behind, other, legacy := whole, whole, whole
+	whole := wire.Source{Size: 8, RawEnd: 11, HeadHash: wire.HeadHash([]byte("a [x]\n")), UpdatedMs: time.Now().UnixMilli() + 1}
+	behind, other, legacy, stale := whole, whole, whole, whole
+	stale.UpdatedMs -= 60_000
 	behind.Size, behind.RawEnd = 6, 9
 	other.HeadHash = wire.HeadHash([]byte("c\n"))
 	legacy.RawEnd = 0
 	for name, c := range map[string]struct {
 		entry *wire.Source
 		want  bool
-	}{"whole": {&whole, true}, "behind": {&behind, false}, "other content": {&other, false}, "raw end unknown": {&legacy, false}, "absent": {nil, false}} {
+	}{"whole": {&whole, true}, "behind": {&behind, false}, "other content": {&other, false}, "raw end unknown": {&legacy, false}, "absent": {nil, false}, "changed since the server took it": {&stale, false}} {
 		if got := holds(c.entry, path, maskSecret{}); got != c.want {
 			t.Errorf("%s: holds = %v, want %v", name, got, c.want)
 		}

@@ -370,7 +370,7 @@ next:
 	for _, g := range w.globs {
 		pattern := strings.Split(filepath.ToSlash(g.glob), "/")
 		for i, part := range parts {
-			if i < len(pattern) && (pattern[i] == "**" || strings.Count(pattern[i], "{") != strings.Count(pattern[i], "}")) {
+			if i < len(pattern) && (strings.Contains(pattern[i], "**") || strings.Count(pattern[i], "{") != strings.Count(pattern[i], "}")) {
 				return true
 			}
 			if i >= len(pattern)-1 {
