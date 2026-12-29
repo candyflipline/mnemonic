@@ -16,7 +16,7 @@ if [[ -n "$(git status --porcelain)" ]]; then
 	echo "deploy.sh: commit first; it ships HEAD" >&2
 	exit 1
 fi
-CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -tags server -o "$out/mnemonic" ./cmd/mnemonic
+CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -tags server -ldflags "-X main.commit=$(git rev-parse --short HEAD)" -o "$out/mnemonic" ./cmd/mnemonic
 git archive --format=tar.gz -o "$out/src.tgz" HEAD ops
 stage=$(ssh "$HOST" mktemp -d)
 scp -q "$out/mnemonic" "$out/src.tgz" "$HOST:$stage/"
